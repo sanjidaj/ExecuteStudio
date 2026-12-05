@@ -48,7 +48,7 @@ const EditorPanel = ({
       <div className="h-12 shrink-0 flex items-center justify-between px-4 bg-slate-900 border-b border-slate-800">
 
         <div className="flex items-center gap-2 text-sm text-slate-300">
-          <FileCode size={17} className="text-blue-400" />
+          <FileCode size={17} className="text-[#C94A6F]" />
           <span>main.c</span>
           <span className="text-slate-500">●</span>
         </div>
@@ -64,7 +64,7 @@ const EditorPanel = ({
             onClick={onTogglePhases}
             className={`flex items-center gap-2 px-3 py-2 rounded-md text-xs font-medium transition ${
               showPhases
-                ? 'bg-blue-600/20 text-blue-400 border border-blue-500/40'
+                ? 'bg-[#C94A6F]/20 text-[#C94A6F] border border-[#C94A6F]/40'
                 : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
             }`}
           >
@@ -75,7 +75,7 @@ const EditorPanel = ({
           <button
             onClick={handleCompile}
             disabled={isCompiling}
-            className="flex items-center gap-2 px-3 py-2 rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-medium transition"
+            className="flex items-center gap-2 px-3 py-2 rounded-md bg-[#C94A6F] hover:bg-[#B63D60]disabled:opacity-60 text-white text-xs font-medium transition"
           >
             {isCompiling ? (
               <Loader2 size={15} className="animate-spin" />

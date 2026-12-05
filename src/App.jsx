@@ -1,11 +1,16 @@
 
 import { useState } from 'react'
+
 import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
 import EditorPanel, { defaultCode } from './components/EditorPanel'
 import PhaseTabs from './components/PhaseTabs'
 import Terminal from './components/Terminal'
+
 import tokenizeC from './compiler/frontend/c/lexer'
+import createParser from './compiler/frontend/c/parser'
+import analyzeSemantics from './compiler/frontend/c/semanticAnalyzer'
+import generateIntermediateCode from './compiler/intermediateCodeGenerator'
 
 const App = () => {
   const [code, setCode] = useState(defaultCode)
@@ -14,26 +19,94 @@ const App = () => {
     'Execute Studio Terminal\nReady for compilation...'
   )
 
+  // Compiler results
   const [tokens, setTokens] = useState([])
+  const [syntaxErrors, setSyntaxErrors] = useState([])
+  const [semanticErrors, setSemanticErrors] = useState([])
+  const [intermediateCode, setIntermediateCode] = useState([])
+
+  // UI states
   const [activePhase, setActivePhase] = useState('lexical')
   const [hasCompiled, setHasCompiled] = useState(false)
   const [showPhases, setShowPhases] = useState(false)
 
+  // Run all implemented compiler phases
   const handleCompile = () => {
-    const result = tokenizeC(code)
+    // Reset previous results
+    setSyntaxErrors([])
+    setSemanticErrors([])
+    setIntermediateCode([])
+    setOutput('')
 
-    setTokens(result.tokens)
-    setActivePhase('lexical')
+    // Phase 1: Lexical Analysis
+    const lexicalResult = tokenizeC(code)
+
+    setTokens(lexicalResult.tokens)
     setHasCompiled(true)
 
-    setOutput(
-      'Execute Studio Compiler\n' +
-      '------------------------\n' +
-      'Language: C\n' +
-      'Phase 1: Lexical Analysis\n\n' +
-      `Total Tokens: ${result.tokens.length}\n\n` +
-      'Lexical analysis completed.'
-    )
+    // Stop if lexical analysis has errors
+    if (lexicalResult.errors.length > 0) {
+      setActivePhase('lexical')
+
+      setOutput(
+        lexicalResult.errors
+          .map(
+            (error) =>
+              `Line ${error.line}, Column ${error.column}: ${error.message}`
+          )
+          .join('\n')
+      )
+
+      return
+    }
+
+    // Phase 2: Syntax Analysis
+    const parser = createParser(lexicalResult.tokens)
+    const syntaxTree = parser.parseProgram()
+
+    setSyntaxErrors([...parser.errors])
+
+    // Stop if syntax analysis has errors
+    if (parser.errors.length > 0) {
+      setActivePhase('syntax')
+
+      setOutput(
+        parser.errors
+          .map(
+            (error) =>
+              `Line ${error.line}, Column ${error.column}: ${error.message}`
+          )
+          .join('\n')
+      )
+
+      return
+    }
+
+    // Phase 3: Semantic Analysis
+    const semanticResult = analyzeSemantics(syntaxTree)
+
+    setSemanticErrors(semanticResult)
+
+    // Stop if semantic analysis has errors
+    if (semanticResult.length > 0) {
+      setActivePhase('semantic')
+
+      setOutput(
+        semanticResult
+          .map((error) => error.message)
+          .join('\n')
+      )
+
+      return
+    }
+
+    // Phase 4: Intermediate Code Generation
+    const generatedCode = generateIntermediateCode(syntaxTree)
+
+    setIntermediateCode(generatedCode)
+    setActivePhase('intermediate')
+
+    setOutput('')
   }
 
   return (
@@ -65,6 +138,9 @@ const App = () => {
                 activePhase={activePhase}
                 setActivePhase={setActivePhase}
                 tokens={tokens}
+                syntaxErrors={syntaxErrors}
+                semanticErrors={semanticErrors}
+                intermediateCode={intermediateCode}
                 hasCompiled={hasCompiled}
               />
             </div>

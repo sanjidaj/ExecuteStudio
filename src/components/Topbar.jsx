@@ -7,7 +7,7 @@ const Topbar = () => {
 
       {/* Logo */}
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center">
+        <div className="w-9 h-9 rounded-lg 	bg-[#C94A6F] flex items-center justify-center">
           <MonitorCog  size={20} />
         </div>
 

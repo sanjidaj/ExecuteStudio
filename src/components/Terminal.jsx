@@ -30,7 +30,7 @@ const Terminal = ({ output, setOutput }) => {
       <div className="h-11 shrink-0 flex items-center justify-between px-5 bg-slate-900 border-b border-slate-800">
 
         <div className="flex items-center gap-2 text-sm text-slate-300">
-          <TerminalIcon size={17} className="text-blue-400" />
+          <TerminalIcon size={17} className="text-[#C94A6F]" />
           <span className="font-medium">Terminal</span>
           <span className="text-xs text-slate-500">Output</span>
         </div>
@@ -73,7 +73,7 @@ const Terminal = ({ output, setOutput }) => {
 
         <button
           onClick={sendInput}
-          className="bg-blue-600 hover:bg-blue-700 px-3 py-2 rounded-md text-xs text-white transition"
+          className="bg-[#C94A6F] hover:bg-[#B63D60] px-3 py-2 rounded-md text-xs text-white transition"
         >
           Send
         </button>
